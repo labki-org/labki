@@ -28,6 +28,15 @@ jobs:
       - name: Validate private pilot isolation
         run: bash tests/private-pilot.sh
 
+  memory-client-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run isolated memory client unit tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 -m unittest discover -s tests -p test_memory_client.py
+
   smoke-test:
     needs: validate
     runs-on: ubuntu-latest
