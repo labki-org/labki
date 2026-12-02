@@ -25,6 +25,10 @@ See [VectorSearch design](https://github.com/labki-org/VectorSearch/blob/main/do
 
 The standalone MariaDB 11.8.10 spike passed schema installation with a wiki table prefix, a second schema update, known-vector ranking, namespace filtering, and a vector table dump/restore. The stock MediaWiki image used PHP 8.3.37. Benchmark exact and approximate retrieval on larger corpora, repeat the checks on the Labki image with PHP 8.3.36, and rehearse a full wiki restore before closing milestone 0.
 
+## Test coverage by layer
+
+Require regression coverage with each behavior change. Run pure logic tests for extraction, chunking, provider validation, and conflict decisions without external services. Use MediaWiki and MariaDB integration tests for migration, committed job state, and indexing lifecycle. Exercise a few end-to-end cases for authenticated search, revision visibility, cross-account writes, and private-site access. Use synthetic content and a fake embedding provider in repeatable CI. Keep provider connectivity, resource benchmarks, and full restore rehearsals as separate milestone checks.
+
 ## Same-host acceptance and rollback
 
 Collect a normal-hours CPU, memory, swap-in/out, and wiki latency baseline. Start the pilot on the VPS with one job worker, bounded batches, and explicit container limits. Run a small backfill before opening the pilot to regular use. Watch for sustained additional swap activity, OOM kills, or a material increase in existing wiki p95 latency. If any appears, pause the pilot backfill, lower the batch size or rate, and retest. Validate the shared Caddy configuration, reload it with the pilot route, and smoke-test the existing routes. The platform image health probe requests the HTTP Main Page, but worker containers launch the job runner in place of Apache. Give the pilot worker a worker-specific health check and verify queue progress with a known job. Measure lag and surface failures separately from process liveness.
