@@ -1,0 +1,33 @@
+<?php
+
+// Copy to config/LocalSettings.user.php in the private pilot checkout.
+$wgSecretKey = getenv( 'MW_SECRET_KEY' ) ?: throw new RuntimeException(
+    'Set MW_SECRET_KEY in config/secrets.env before starting the private pilot.'
+);
+
+$wgGroupPermissions['*']['read'] = false;
+$wgGroupPermissions['*']['createaccount'] = false;
+$wgWhitelistRead = [ 'Special:UserLogin', 'Special:PasswordReset' ];
+
+// Account creation remains available to the platform's authorized admins.
+$wgHooks['SpecialPage_initList'][] = static function ( array &$list ): void {
+    unset( $list['RequestAccount'] );
+};
+
+$privatePilotLogin = $wgTweekiSkinNavigationalElements['LABKI-LOGIN'] ?? null;
+if ( is_callable( $privatePilotLogin ) ) {
+    $wgTweekiSkinNavigationalElements['LABKI-LOGIN'] = static function ( $skin, $context ) use ( $privatePilotLogin ) {
+        return array_values( array_filter(
+            $privatePilotLogin( $skin, $context ),
+            static fn ( array $item ): bool => ( $item['id'] ?? null ) !== 'pt-createaccount'
+        ) );
+    };
+}
+
+$wgEnableUploads = false;
+$wgDebugLogFile = false;
+$wgDebugLogGroups = [];
+
+wfLoadExtension( 'ParserFunctions' );
+wfLoadExtension( 'SemanticSchemas' );
+$wgSemanticSchemasRequireApiAuth = true;

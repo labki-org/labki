@@ -78,6 +78,8 @@ Caddy will automatically:
 - [ ] Firewall allows inbound TCP 80 (HTTP) and 443 (HTTPS)
 - [ ] If using a cloud provider, security group allows 80/443
 
+For a separate private deployment, see the [private pilot overlay](config/private-pilot.md).
+
 ## Configuration
 
 > [!CAUTION]
