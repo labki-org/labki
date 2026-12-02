@@ -25,6 +25,9 @@ jobs:
       - name: Validate Docker Compose
         run: docker compose config
 
+      - name: Validate private pilot isolation
+        run: bash tests/private-pilot.sh
+
   smoke-test:
     needs: validate
     runs-on: ubuntu-latest
@@ -60,3 +63,12 @@ jobs:
       - name: Dump logs on failure
         if: failure()
         run: docker compose -f docker-compose.yml -f docker-compose.dev.yml logs wiki
+
+  private-pilot-smoke-test:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check the private pilot in a disposable project
+        run: bash tests/private-pilot.sh --smoke
