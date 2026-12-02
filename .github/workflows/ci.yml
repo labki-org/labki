@@ -28,6 +28,9 @@ jobs:
       - name: Validate private pilot isolation
         run: bash tests/private-pilot.sh
 
+      - name: Check encrypted private pilot backups
+        run: bash tests/private-pilot-backup.sh
+
   smoke-test:
     needs: validate
     runs-on: ubuntu-latest
