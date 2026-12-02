@@ -38,3 +38,18 @@ pilot.example.org {
 Keep the uploads volume empty. MediaWiki login controls wiki-page access, and Apache can serve files directly from its document root. Check anonymous content and file URLs through the actual proxy before adding private data. If the pilot later needs uploads, configure MediaWiki image authorization and test file delivery before allowing them. [MediaWiki access and upload guidance](https://www.mediawiki.org/wiki/Manual:Preventing_access#Restrict_access_to_uploaded_files)
 
 Run `bash tests/private-pilot.sh` to check the Compose configuration. Add `--smoke` to exercise login, anonymous access controls, and the worker against a disposable deployment.
+
+## Direct coding clients
+
+Use a separate least-privilege wiki identity and bot password for each coding client. The credential profile is an owner-only JSON file with `origin` (canonical HTTPS wiki URL), `username` (including the bot app suffix), and `password`. Keep it outside the checkout and set `LABKI_MEMORY_CREDENTIAL_FILE` in that client's local environment. Grant read and only the intended write scope on the wiki, including any relevant bot grants.
+
+```sh
+python3 scripts/labki_memory.py read 'Memory Policy'
+python3 scripts/labki_memory.py search 'recording guidance'
+printf '%s\n' 'Example decision with provenance.' |
+  python3 scripts/labki_memory.py write 'Pilot:Example decision' --create
+printf '%s\n' 'Updated example decision and source.' |
+  python3 scripts/labki_memory.py write 'Pilot:Example decision' --base-revid 42
+```
+
+Use the revision returned by the latest read. If the page has changed, read it again before submitting an update. The create command only creates new pages, and the update command requires an existing page and supplies its base revision to MediaWiki.
