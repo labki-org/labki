@@ -97,10 +97,18 @@ class WikiClient:
         revision = revisions[0]
         return {"title": page["title"], "revid": revision["revid"], "text": revision["slots"]["main"]["content"]}
 
-    def search(self, query, namespaces):
+    def search(self, query, namespaces, *, vector=False):
+        namespace_filter = "|".join(map(str, namespaces)) if namespaces else None
+        if vector:
+            params = {"action": "vectorsearch", "query": query, "assert": "user"}
+            if namespace_filter:
+                params["namespace"] = namespace_filter
+            result = self.call(params, post=True)["vectorsearch"]
+            return {"results": result["results"], "indexLag": result["indexLag"]}
+
         params = {"action": "query", "list": "search", "srsearch": query, "srlimit": 10, "srprop": ""}
-        if namespaces:
-            params["srnamespace"] = "|".join(map(str, namespaces))
+        if namespace_filter:
+            params["srnamespace"] = namespace_filter
         results = self.call(params)["query"]["search"]
         return [{"title": hit["title"], "pageid": hit["pageid"]} for hit in results]
 
@@ -132,6 +140,7 @@ def main():
     search = commands.add_parser("search")
     search.add_argument("query")
     search.add_argument("--namespace", type=int, action="append")
+    search.add_argument("--vector", action="store_true", help="Use the wiki's VectorSearch API")
     write = commands.add_parser("write", help="Read the replacement wikitext from standard input")
     write.add_argument("title")
     condition = write.add_mutually_exclusive_group(required=True)
@@ -154,7 +163,7 @@ def main():
         if args.command == "read":
             result = client.read(args.title)
         elif args.command == "search":
-            result = client.search(args.query, args.namespace)
+            result = client.search(args.query, args.namespace, vector=args.vector)
         else:
             result = client.write(args.title, text, create=args.create, base_revid=args.base_revid)
         print(json.dumps(result, ensure_ascii=False))

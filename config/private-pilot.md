@@ -53,3 +53,11 @@ printf '%s\n' 'Updated example decision and source.' |
 ```
 
 Use the revision returned by the latest read. If the page has changed, read it again before submitting an update. The create command only creates new pages, and the update command requires an existing page and supplies its base revision to MediaWiki.
+
+Keyword search is the default. On a wiki configured for VectorSearch 0.1.0, with the `vectorsearch` right and bot grant, request semantic search explicitly:
+
+```sh
+python3 scripts/labki_memory.py search 'synthetic recording guidance' --vector
+```
+
+The JSON includes `results` and `indexLag`. The lag count describes pending indexing across configured namespaces. When `isLowerBound` is true, more pages may be pending. Use `--namespace ID` to restrict hits to a configured namespace. The wiki sends semantic queries to its configured embedding provider. If VectorSearch is disabled or the provider is unreachable, the command reports the API error and exits unsuccessfully.
